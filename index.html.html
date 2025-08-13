@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>مشغل القرآن الكريم</title>
+  <style>
+    body { font-family: "Segoe UI", Tahoma, sans-serif; direction: rtl; padding: 24px; background: linear-gradient(90deg,#5b2fe6,#2b90f7); color: #fff; }
+    #controls { margin-bottom: 18px; display:flex; gap:8px; align-items:center; }
+    input[type="search"]{ padding:10px 14px; border-radius:8px; border: none; min-width:300px; }
+    ul#surah-list{ list-style:none; padding:0; margin:0; max-width:800px; }
+    ul#surah-list li{ background: rgba(0,0,0,0.18); padding:12px 16px; margin:8px 0; border-radius:10px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
+    ul#surah-list li:hover{ transform: translateY(-3px); }
+    .num { opacity:0.9; font-weight:600; margin-left:12px; }
+    .note { margin-top:12px; opacity:0.9; font-size:14px; }
+  </style>
+</head>
+<body>
+  <h2>مشغل القرآن الكريم — مشاري راشد العفاسي</h2>
+
+  <div id="controls">
+    <input id="search" type="search" placeholder="ابحث عن السورة أو رقمها..." />
+    <button id="show-all">إظهار الكل</button>
+  </div>
+
+  <ul id="surah-list"></ul>
+
+  <p class="note">المصدر: mp3quran.net</p>
+
+<script>
+/* أسماء السور */
+const surahNames = [
+"الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة",
+"يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه",
+"الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم",
+"لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر",
+"فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق",
+"الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة",
+"الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج",
+"نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس",
+"التكوير","الإنفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد",
+"الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات",
+"القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر",
+"المسد","الإخلاص","الفلق","الناس"
+];
+
+/* روابط الصوت للقارئ مشاري راشد العفاسي */
+const urls = surahNames.map((_, i) => {
+  const num = String(i+1).padStart(3, "0");
+  return `https://server8.mp3quran.net/afs/${num}.mp3`;
+});
+
+const listEl = document.getElementById("surah-list");
+const searchEl = document.getElementById("search");
+const showAllBtn = document.getElementById("show-all");
+
+let currentAudio = null;
+
+function createSurahItem(index, name){
+  const li = document.createElement("li");
+  li.dataset.index = index;
+  li.innerHTML = `<span>${name}</span><span class="num">#${index+1}</span>`;
+  li.addEventListener("click", ()=>{
+    playSurah(index);
+  });
+  return li;
+}
+
+function playSurah(index){
+  const url = urls[index];
+  if(currentAudio){
+    currentAudio.pause();
+    currentAudio = null;
+  }
+  currentAudio = new Audio(url);
+  currentAudio.play().catch(err=>{
+    alert("خطأ في تشغيل الصوت. تأكد من الاتصال بالإنترنت.");
+  });
+}
+
+function renderList(filter = ""){
+  const term = filter.trim().toLowerCase();
+  listEl.innerHTML = "";
+  surahNames.forEach((name, i)=>{
+    const numStr = String(i+1);
+    const nameLower = name.toLowerCase();
+    let show = !term || nameLower.includes(term) || numStr === term || numStr.includes(term);
+    if(show){
+      listEl.appendChild(createSurahItem(i, name));
+    }
+  });
+  if(listEl.children.length === 0){
+    const li = document.createElement("li");
+    li.textContent = "لا توجد نتائج.";
+    li.style.background = "transparent";
+    li.style.boxShadow = "none";
+    listEl.appendChild(li);
+  }
+}
+
+searchEl.addEventListener("input", (e)=>{
+  renderList(e.target.value);
+});
+
+showAllBtn.addEventListener("click", ()=>{
+  searchEl.value = "";
+  renderList();
+});
+
+renderList();
+</script>
+</body>
+</html>
+
